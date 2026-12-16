@@ -1,14 +1,62 @@
 <script setup>
-import { ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { Plus, Search } from '@lucide/vue'
 import AppSidebar from './components/AppSidebar.vue'
 import AppButton from './components/AppButton.vue'
 import LogoMark from './components/LogoMark.vue'
+import NoteCard from './components/NoteCard.vue'
+import NoteEditor from './components/NoteEditor.vue'
+import ConfirmDelete from './components/ConfirmDelete.vue'
+import LoadingCards from './components/LoadingCards.vue'
+import EmptyState from './components/EmptyState.vue'
+import ErrorState from './components/ErrorState.vue'
+import ToastHost from './components/ToastHost.vue'
+import { useNotes } from './useNotes.js'
+import { matchesQuery, timeAgo } from './notes.js'
+import { toast } from './toast.js'
+
+const { notes, status, load, save, remove } = useNotes()
+onMounted(load)
 
 const query = ref('')
+const shown = computed(() => notes.value.filter((note) => matchesQuery(note, query.value)))
+
+// "5 min ago" labels re-render once a minute.
+const now = ref(Date.now())
+const ticker = setInterval(() => (now.value = Date.now()), 60_000)
+onBeforeUnmount(() => clearInterval(ticker))
+const lastEditedLabel = computed(() => (notes.value[0] ? timeAgo(notes.value[0].updatedAt, now.value) : null))
+
 const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 
-function newNote() {}
+// Which dialog is open: null = closed. editing: {} for a new note, or the note being edited.
+const editing = ref(null)
+const deleting = ref(null)
+
+async function saveNote(draft) {
+  try {
+    await save(draft)
+    toast(draft.id ? 'Note saved' : 'Note created')
+    editing.value = null
+  } catch (error) {
+    if (error.status !== 404) throw error // the editor shows it and keeps the text
+    editing.value = null
+    toast(error.message, 'info')
+  }
+}
+
+async function deleteNote(note) {
+  try {
+    await remove(note)
+    toast('Note deleted')
+  } catch (error) {
+    if (error.status !== 404) throw error // the dialog shows it
+    toast(error.message, 'info')
+  }
+  deleting.value = null
+  // The card's Delete button is gone, so keyboard focus would fall back to the top of the page.
+  document.getElementById('main').focus()
+}
 </script>
 
 <template>
@@ -21,7 +69,7 @@ function newNote() {}
   <!-- From 768 px: the sidebar sits on the grey window and the page lives in one white panel.
        Below 768 px: a header, then the page on the grey background. -->
   <div class="flex h-dvh md:gap-3 md:bg-[image:var(--wash)] md:p-3">
-    <AppSidebar v-model:query="query" :count="0" :last-edited-label="null" />
+    <AppSidebar v-model:query="query" :count="notes.length" :last-edited-label="lastEditedLabel" />
 
     <div
       class="flex min-w-0 flex-1 flex-col md:overflow-hidden md:rounded-lg md:border md:border-line md:bg-panel md:shadow-(--shadow-card)">
@@ -33,7 +81,7 @@ function newNote() {}
           <h1 class="truncate text-[22px] leading-7 font-semibold">All notes</h1>
           <p class="truncate text-[13px] leading-[18px] text-muted max-md:hidden">{{ today }}</p>
         </div>
-        <AppButton @click="newNote">
+        <AppButton @click="editing = {}">
           <Plus :size="20" aria-hidden="true" /> New note
         </AppButton>
       </header>
@@ -47,7 +95,32 @@ function newNote() {}
           <input v-model="query" type="search" placeholder="Search notes" aria-label="Search notes"
             class="min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-muted" />
         </label>
+
+        <LoadingCards v-if="status === 'loading'" />
+        <ErrorState v-else-if="status === 'error'" @retry="load" />
+        <EmptyState v-else-if="notes.length === 0" title="No notes yet" body="Create your first note to get started.">
+          <AppButton @click="editing = {}">
+            <Plus :size="20" aria-hidden="true" /> New note
+          </AppButton>
+        </EmptyState>
+        <EmptyState v-else-if="shown.length === 0" :title="`No notes match &quot;${query.trim()}&quot;`"
+          body="Try another word, or clear the search.">
+          <AppButton variant="outline" @click="query = ''">Clear search</AppButton>
+        </EmptyState>
+        <template v-else>
+          <p v-if="query.trim()" class="mb-3 text-sm text-muted" aria-live="polite">
+            {{ shown.length }} of {{ notes.length }} notes match "{{ query.trim() }}"
+          </p>
+          <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            <NoteCard v-for="note in shown" :key="note.id" :note="note" :now="now"
+              @edit="editing = note" @delete="deleting = note" />
+          </div>
+        </template>
       </main>
     </div>
   </div>
+
+  <NoteEditor :note="editing" :save="saveNote" @close="editing = null" />
+  <ConfirmDelete :note="deleting" :confirm="deleteNote" @close="deleting = null" />
+  <ToastHost />
 </template>
