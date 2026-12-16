@@ -1,8 +1,8 @@
 # Deploying Folio to AWS EC2 (by hand, in the console)
 
-One small server runs the same `docker-compose.yml` as a laptop does: nginx, Spring Boot and Postgres
-in three containers. Only port 80 is open. There is no SSH key and no open SSH port; you reach the
-server through AWS Systems Manager **Session Manager** in the browser.
+One small server runs the same `docker-compose.yml` as a laptop does: Caddy (HTTPS), nginx, Spring Boot
+and Postgres in four containers. Only ports 80 and 443 are open. There is no SSH key and no open SSH port;
+you reach the server through AWS Systems Manager **Session Manager** in the browser.
 
 | | |
 |---|---|
@@ -34,6 +34,8 @@ EC2 → **Instances** → **Launch instances**
    - Firewall: **Create security group**, name `folio-web`.
    - **Remove** the SSH (port 22) rule.
    - **Add security group rule**: type **HTTP**, source **Anywhere** (`0.0.0.0/0`).
+   - **Add security group rule**: type **HTTPS**, source **Anywhere** (`0.0.0.0/0`).
+   - Check both rules are listed: the console may start with none at all.
 6. Configure storage: **30** GiB, **gp3**.
 7. Advanced details:
    - IAM instance profile: **folio-ec2-ssm**.
@@ -67,18 +69,33 @@ address, which can cut off the downloads the setup is still doing.
 EC2 → **Elastic IPs** → **Allocate Elastic IP address** → Allocate. Select it → **Actions** →
 **Associate Elastic IP address** → instance `folio` → Associate.
 
-The app's address is now `http://<that Elastic IP>/`, and it stays the same across restarts.
+The app is now at `http://<that Elastic IP>/` (HTTPS comes in step 5), and the address stays the same across restarts.
 Open it: create a note, edit it, delete it.
 
 If something looks wrong (in the Session Manager tab):
 
 ```bash
 cd /opt/folio
-sudo docker compose ps                     # three services, db "healthy"
+sudo docker compose ps                     # four services, db "healthy"
 sudo docker compose logs backend --tail 50 # Spring Boot errors, if any
 ```
 
-## 5. Updating after a new push
+## 5. Turn on HTTPS
+
+Tell Caddy the server's address (your Elastic IP), and it fetches a Let's Encrypt certificate for it:
+
+```bash
+cd /opt/folio
+echo "SITE_ADDRESS=<your Elastic IP>" | sudo tee -a .env
+sudo docker compose up -d
+sudo docker compose logs caddy --tail 30   # look for "certificate obtained successfully"
+```
+
+The app is now at `https://<your Elastic IP>/`, and `http://` redirects there. Certificates for an IP
+address last about 6 days; Caddy renews them on its own. Keep ports 80 and 443 open: Let's Encrypt
+checks them when it renews.
+
+## 6. Updating after a new push
 
 ```bash
 cd /opt/folio && sudo git pull && sudo docker compose up -d --build
@@ -86,7 +103,7 @@ cd /opt/folio && sudo git pull && sudo docker compose up -d --build
 
 The database is in a Docker volume, so notes survive updates and reboots.
 
-## 6. Stopping the bill
+## 7. Stopping the bill
 
 Terminate the instance (EC2 → Instances → `folio` → Instance state → **Terminate**), then **release**
 the Elastic IP (an Elastic IP that isn't attached to a running instance is still billed). Setting a
