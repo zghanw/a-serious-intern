@@ -54,7 +54,7 @@ reached from outside. The page and the API share one origin, so there is no CORS
 | Back end | Spring Boot 4.2, Java 25, Spring Data JPA, Bean Validation | Controller → repository. No service layer yet: there are no business rules to put in one. |
 | Database | PostgreSQL 18, schema by Flyway | The schema is versioned SQL (`V1__create_notes.sql`); Hibernate only checks the entities match it. |
 | Errors | RFC 9457 Problem Details | Spring's built-in handler turns validation failures (400) and unknown ids (404) into `application/problem+json`. |
-| Hosting | One EC2 `t4g.small` running the same compose file | The exact stack tested locally, ~US$22/month in Singapore. See [deploy/README.md](deploy/README.md). |
+| Hosting | One EC2 `t4g.small` running the same compose file | The exact stack tested locally, ~US$22/month in Sydney. See [deploy/README.md](deploy/README.md). |
 
 ### API
 

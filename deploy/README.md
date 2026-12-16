@@ -6,14 +6,14 @@ server through AWS Systems Manager **Session Manager** in the browser.
 
 | | |
 |---|---|
-| Region | Asia Pacific (Singapore) `ap-southeast-1` |
+| Region | Asia Pacific (Sydney) `ap-southeast-2` |
 | Instance | `t4g.small` (2 vCPU Graviton, 2 GiB), Amazon Linux 2023 (Arm) |
 | Disk | 30 GiB gp3 |
-| Cost | about US$22/month in Singapore (on-demand, before credits): instance ~$15.5, public IPv4 ~$3.7, disk ~$2.9 |
+| Cost | about US$22/month in Sydney (on-demand, before credits): instance ~$15.3, public IPv4 ~$3.7, disk ~$2.9 |
 | Time | about 15 minutes of clicking, then ~10 minutes for the first build |
 
 Before you start: the GitHub repo must be **public** with the code pushed, because the server clones it.
-Pick **Singapore** in the region menu (top right of the console) and keep it for every step.
+Use **Asia Pacific (Sydney)** for every regional step (the region menu appears once you open EC2; IAM is global).
 
 ## 1. A role that lets Session Manager reach the server
 
