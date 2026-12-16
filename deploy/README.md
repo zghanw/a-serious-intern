@@ -101,7 +101,8 @@ checks them when it renews.
 cd /opt/folio && sudo git pull && sudo docker compose up -d --build
 ```
 
-The database is in a Docker volume, so notes survive updates and reboots.
+If `caddy/Caddyfile` changed, also run `sudo docker compose restart caddy` (Caddy reads it only at start).
+The database and the certificates are in Docker volumes, so they survive updates and reboots.
 
 ## 7. Stopping the bill
 

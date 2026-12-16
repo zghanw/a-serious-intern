@@ -7,6 +7,9 @@
 	cert_issuer acme {
 		profile shortlived
 	}
+	# Browsers send no server name (SNI) when the address is an IP, and inside Docker Caddy only sees its
+	# private IP, so it couldn't tell which certificate to use. This tells it.
+	default_sni {$SITE_ADDRESS}
 }
 
 {$SITE_ADDRESS} {
