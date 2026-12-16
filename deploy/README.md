@@ -1,0 +1,82 @@
+# Deploying Folio to AWS EC2 (by hand, in the console)
+
+One small server runs the same `docker-compose.yml` as a laptop does: nginx, Spring Boot and Postgres
+in three containers. Only port 80 is open. There is no SSH key and no open SSH port; you reach the
+server through AWS Systems Manager **Session Manager** in the browser.
+
+| | |
+|---|---|
+| Region | Asia Pacific (Singapore) `ap-southeast-1` |
+| Instance | `t4g.small` (2 vCPU Graviton, 2 GiB), Amazon Linux 2023 (Arm) |
+| Disk | 30 GiB gp3 |
+| Cost | about US$18/month: instance ~$12.3, public IPv4 ~$3.7, disk ~$2.4 |
+| Time | about 15 minutes of clicking, then ~10 minutes for the first build |
+
+Before you start: the GitHub repo must be **public** with the code pushed, because the server clones it.
+Pick **Singapore** in the region menu (top right of the console) and keep it for every step.
+
+## 1. A role that lets Session Manager reach the server
+
+IAM → **Roles** → **Create role**
+1. Trusted entity: **AWS service**, use case **EC2** → Next.
+2. Permissions: search and tick **AmazonSSMManagedInstanceCore** → Next.
+3. Role name: `folio-ec2-ssm` → **Create role**.
+
+## 2. Launch the server
+
+EC2 → **Instances** → **Launch instances**
+1. Name: `folio`.
+2. Application and OS image: **Amazon Linux 2023 AMI**, architecture **64-bit (Arm)**.
+3. Instance type: **t4g.small**.
+4. Key pair: **Proceed without a key pair** (Session Manager replaces SSH).
+5. Network settings → **Edit**:
+   - Auto-assign public IP: **Enable**.
+   - Firewall: **Create security group**, name `folio-web`.
+   - **Remove** the SSH (port 22) rule.
+   - **Add security group rule**: type **HTTP**, source **Anywhere** (`0.0.0.0/0`).
+6. Configure storage: **30** GiB, **gp3**.
+7. Advanced details:
+   - IAM instance profile: **folio-ec2-ssm**.
+   - Metadata version: **V2 only** (the default).
+   - User data: paste the whole of [`user-data.sh`](user-data.sh).
+8. **Launch instance**.
+
+## 3. A fixed address
+
+EC2 → **Elastic IPs** → **Allocate Elastic IP address** → Allocate. Select it → **Actions** →
+**Associate Elastic IP address** → instance `folio` → Associate.
+
+The app's address is now `http://<that Elastic IP>/`, and it stays the same across restarts.
+
+## 4. Wait for the first build, then check
+
+The first boot installs Docker and builds both images: about 10 minutes. To watch it:
+EC2 → Instances → `folio` → **Connect** → **Session Manager** → **Connect**, then
+
+```bash
+sudo tail -f /var/log/folio-setup.log      # ends with "Folio is up on port 80"
+```
+
+Then open `http://<Elastic IP>/`: create a note, edit it, delete it.
+
+If something looks wrong (in the Session Manager tab):
+
+```bash
+cd /opt/folio
+sudo docker compose ps                     # three services, db "healthy"
+sudo docker compose logs backend --tail 50 # Spring Boot errors, if any
+```
+
+## 5. Updating after a new push
+
+```bash
+cd /opt/folio && sudo git pull && sudo docker compose up -d --build
+```
+
+The database is in a Docker volume, so notes survive updates and reboots.
+
+## 6. Stopping the bill
+
+Terminate the instance (EC2 → Instances → `folio` → Instance state → **Terminate**), then **release**
+the Elastic IP (an Elastic IP that isn't attached to a running instance is still billed). Setting a
+small AWS Budget alert is a good idea while the app is running.
