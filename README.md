@@ -35,7 +35,7 @@ Open <http://localhost>. Notes are kept in a Docker volume, so they survive `doc
 | API | `cd backend && ./mvnw spring-boot:test-run` | Java 25. Starts on :8080 with a throwaway Postgres in Docker (Testcontainers), so no database to install. |
 | Web | `cd frontend && npm install && npm run dev` | Node 22.18+ or 24.12+. Opens on :5173 and proxies `/api` to :8080. |
 | API tests | `cd backend && ./mvnw test` | 8 tests over HTTP against a real Postgres 18 |
-| Web tests | `cd frontend && npm run test:unit -- --run` | 10 tests for the search and "time ago" helpers |
+| Web tests | `cd frontend && npm run test:unit -- --run` | 15 tests: search, "time ago", and how the page handles a deleted note or an unreachable server |
 
 ## How it's built
 
@@ -54,7 +54,7 @@ reached from outside. The page and the API share one origin, so there is no CORS
 | Back end | Spring Boot 4.2, Java 25, Spring Data JPA, Bean Validation | Controller → repository. No service layer yet: there are no business rules to put in one. |
 | Database | PostgreSQL 18, schema by Flyway | The schema is versioned SQL (`V1__create_notes.sql`); Hibernate only checks the entities match it. |
 | Errors | RFC 9457 Problem Details | Spring's built-in handler turns validation failures (400) and unknown ids (404) into `application/problem+json`. |
-| Hosting | One EC2 `t4g.small` running the same compose file | The exact stack tested locally, ~US$18/month. See [deploy/README.md](deploy/README.md). |
+| Hosting | One EC2 `t4g.small` running the same compose file | The exact stack tested locally, ~US$22/month in Singapore. See [deploy/README.md](deploy/README.md). |
 
 ### API
 

@@ -9,7 +9,7 @@ server through AWS Systems Manager **Session Manager** in the browser.
 | Region | Asia Pacific (Singapore) `ap-southeast-1` |
 | Instance | `t4g.small` (2 vCPU Graviton, 2 GiB), Amazon Linux 2023 (Arm) |
 | Disk | 30 GiB gp3 |
-| Cost | about US$18/month: instance ~$12.3, public IPv4 ~$3.7, disk ~$2.4 |
+| Cost | about US$22/month in Singapore (on-demand, before credits): instance ~$15.5, public IPv4 ~$3.7, disk ~$2.9 |
 | Time | about 15 minutes of clicking, then ~10 minutes for the first build |
 
 Before you start: the GitHub repo must be **public** with the code pushed, because the server clones it.
@@ -41,14 +41,7 @@ EC2 → **Instances** → **Launch instances**
    - User data: paste the whole of [`user-data.sh`](user-data.sh).
 8. **Launch instance**.
 
-## 3. A fixed address
-
-EC2 → **Elastic IPs** → **Allocate Elastic IP address** → Allocate. Select it → **Actions** →
-**Associate Elastic IP address** → instance `folio` → Associate.
-
-The app's address is now `http://<that Elastic IP>/`, and it stays the same across restarts.
-
-## 4. Wait for the first build, then check
+## 3. Wait for the first build
 
 The first boot installs Docker and builds both images: about 10 minutes. To watch it:
 EC2 → Instances → `folio` → **Connect** → **Session Manager** → **Connect**, then
@@ -57,7 +50,25 @@ EC2 → Instances → `folio` → **Connect** → **Session Manager** → **Conn
 sudo tail -f /var/log/folio-setup.log      # ends with "Folio is up on port 80"
 ```
 
-Then open `http://<Elastic IP>/`: create a note, edit it, delete it.
+Session Manager can take a few minutes after launch before it offers **Connect**.
+
+If the log stops with an error instead (for example a download that failed), run the setup again. It
+is safe to repeat: it keeps the code and the database password it already created.
+
+```bash
+sudo bash /var/lib/cloud/instance/scripts/part-001
+```
+
+## 4. A fixed address (only after "Folio is up")
+
+Do this step **after** the build has finished: attaching an Elastic IP changes the server's public
+address, which can cut off the downloads the setup is still doing.
+
+EC2 → **Elastic IPs** → **Allocate Elastic IP address** → Allocate. Select it → **Actions** →
+**Associate Elastic IP address** → instance `folio` → Associate.
+
+The app's address is now `http://<that Elastic IP>/`, and it stays the same across restarts.
+Open it: create a note, edit it, delete it.
 
 If something looks wrong (in the Session Manager tab):
 

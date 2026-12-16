@@ -1,9 +1,11 @@
 #!/bin/bash
-# EC2 user data for Folio on Amazon Linux 2023. Runs once, as root, on the instance's first boot:
+# EC2 user data for Folio on Amazon Linux 2023. Runs as root on the instance's first boot:
 # installs Docker, fetches the code, generates the database password, and starts the stack.
 # Watch it with:  sudo tail -f /var/log/folio-setup.log
+# Safe to run again if it stopped halfway:  sudo bash /var/lib/cloud/instance/scripts/part-001
 set -euo pipefail
 exec > >(tee -a /var/log/folio-setup.log) 2>&1
+export HOME=/root # cloud-init may start us without HOME; the docker tools keep their settings there
 
 REPO=https://github.com/zghanw/a-serious-intern.git
 APP_DIR=/opt/folio
@@ -24,9 +26,9 @@ case "$(uname -m)" in
 esac
 PLUGINS=/usr/libexec/docker/cli-plugins
 mkdir -p "$PLUGINS"
-curl -fsSL -o "$PLUGINS/docker-compose" \
+curl -fsSL --retry 3 -o "$PLUGINS/docker-compose" \
   "https://github.com/docker/compose/releases/download/$COMPOSE_VERSION/docker-compose-linux-$COMPOSE_ARCH"
-curl -fsSL -o "$PLUGINS/docker-buildx" \
+curl -fsSL --retry 3 -o "$PLUGINS/docker-buildx" \
   "https://github.com/docker/buildx/releases/download/$BUILDX_VERSION/buildx-$BUILDX_VERSION.linux-$BUILDX_ARCH"
 chmod +x "$PLUGINS/docker-compose" "$PLUGINS/docker-buildx"
 docker compose version
@@ -38,14 +40,15 @@ if ! swapon --show | grep -q /swapfile; then
   chmod 600 /swapfile
   mkswap /swapfile
   swapon /swapfile
-  echo '/swapfile none swap sw 0 0' >> /etc/fstab
+  grep -q /swapfile /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
 fi
 
 # 3. Code and settings. The password is generated here and never leaves this machine.
-git clone --depth 1 "$REPO" "$APP_DIR"
+#    On a second run keep both: the database volume was created with the first password.
+[ -d "$APP_DIR/.git" ] || git clone --depth 1 "$REPO" "$APP_DIR"
 cd "$APP_DIR"
 umask 077
-cat > .env <<ENV
+[ -f .env ] || cat > .env <<ENV
 POSTGRES_PASSWORD=$(openssl rand -hex 24)
 POSTGRES_DB=folio
 POSTGRES_USER=folio
