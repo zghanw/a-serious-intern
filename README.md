@@ -4,7 +4,7 @@ A small file management system for text notes: create, view, edit, search and de
 confirmation before anything is deleted. Built with **Vue 3**, **Spring Boot 4** and **PostgreSQL**,
 packaged with **Docker Compose** and deployed on **AWS EC2**.
 
-**Live demo:** _added after deployment_
+**Live demo:** <http://13.210.172.82> (AWS EC2, Sydney)
 
 ![Folio: the notes grid, with the sidebar on the left](.github/screenshot.png)
 
