@@ -1,0 +1,14 @@
+# HTTPS in front of the app. Caddy gets the certificate from Let's Encrypt, renews it, and redirects
+# HTTP to HTTPS. SITE_ADDRESS comes from .env:
+#   on EC2 it is the Elastic IP (Let's Encrypt issues certificates for IP addresses, but only
+#   short-lived ones, valid ~6 days; Caddy renews them automatically),
+#   locally it is ":80" (the default in docker-compose.yml): plain HTTP, no certificate.
+{
+	cert_issuer acme {
+		profile shortlived
+	}
+}
+
+{$SITE_ADDRESS} {
+	reverse_proxy web:80
+}

@@ -1,5 +1,5 @@
-# Folio: browser → web (nginx :80) → backend (Spring Boot :8080) → db (Postgres :5432).
-# Only `web` publishes a port; the API and the database are reachable only inside this network.
+# Folio: browser → caddy (HTTPS :443, HTTP :80) → web (nginx) → backend (Spring Boot) → db (Postgres).
+# Only `caddy` publishes ports; everything else is reachable only inside this network.
 # Settings come from .env (copy .env.example).
 
 name: folio # container and volume names, the same on any machine and folder
@@ -35,11 +35,24 @@ services:
 
   web:
     build: ./frontend
-    ports:
-      - "80:80"
     depends_on:
       - backend
     restart: unless-stopped
 
+  caddy:
+    image: caddy:2.11-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80} # the server's public IP on EC2; locally :80 (plain HTTP)
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data # certificates and the ACME account, kept across restarts
+    depends_on:
+      - web
+    restart: unless-stopped
+
 volumes:
   pgdata:
+  caddydata:
