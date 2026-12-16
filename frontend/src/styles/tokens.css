@@ -1,0 +1,149 @@
+/* Design tokens, copied unchanged from the design system of a CRM I built for a client. */
+
+/* Light theme. Also applies under an element with data-theme="light" (the Settings previews draw light inside dark). */
+:root, [data-theme="light"] {
+  color-scheme: light;
+
+  --bg: #F4F4F5;
+  --panel: #FFFFFF;
+  --ink: #18181B;
+  --muted: #63636B;
+  --line: #E4E4E7;
+  --primary: #18181B;
+  --primary-ink: #FFFFFF;
+  --accent: #4F46E5;
+  --accent-ink: #FFFFFF;
+  --danger: #B91C1C;
+  --warn: #B45309;
+
+  --tint-new: #E0F2FE;
+  --tint-new-ink: #075985;
+  --tint-progress: #FDF0D5;
+  --tint-progress-ink: #8A4B08;
+  --tint-booked: #F3E8FF;
+  --tint-booked-ink: #7E22CE;
+  --tint-won: #DDF5E6;
+  --tint-won-ink: #17663A;
+  --tint-closed: #EDEDEF;
+  --tint-closed-ink: #52525B;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+
+  --shadow-card: 0 1px 2px rgb(24 24 27 / 0.05), 0 1px 1px rgb(24 24 27 / 0.03);
+  --shadow-float: 0 8px 24px rgb(24 24 27 / 0.08);
+  --wash: linear-gradient(160deg, rgb(99 102 241 / 0.05), rgb(244 114 182 / 0.04) 55%, rgb(244 244 245 / 0) 85%);
+  --scrim: rgb(24 24 27 / 0.4);
+
+  /* Geist has no CJK glyphs: Chinese falls through to the system's Simplified Chinese face. */
+  --font-sans: 'Geist Variable', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+
+  --av-1: #FFE4E6;
+  --av-1-ink: #9F1239;
+  --av-2: #FEF3C7;
+  --av-2-ink: #92400E;
+  --av-3: #DCFCE7;
+  --av-3-ink: #166534;
+  --av-4: #E0F2FE;
+  --av-4-ink: #075985;
+  --av-5: #EDE9FE;
+  --av-5-ink: #5B21B6;
+  --av-6: #CCFBF1;
+  --av-6-ink: #115E59;
+
+  /* Dashboard chart series (v2). Graphics only, never text; each is at least 3:1 on --panel. */
+  --viz-1: #0284C7;
+  --viz-2: #DB2777;
+  --viz-3: #16A34A;
+  --viz-4: #D97706;
+  --viz-5: #9333EA;
+  --viz-6: #71717A;
+}
+
+/* Accent options, switched on <html data-accent="...">. Option b (Indigo) is the default above. */
+[data-accent="a"] {
+  --accent: #C2410C;
+  --accent-ink: #FFFFFF;
+}
+
+[data-accent="b"] {
+  --accent: #4F46E5;
+  --accent-ink: #FFFFFF;
+}
+
+[data-accent="c"] {
+  --accent: #0F766E;
+  --accent-ink: #FFFFFF;
+}
+
+/* Dark theme, on <html data-theme="dark"> (or any element, for previews). Warm-neutral zinc, never pure black;
+   panels sit one step above the window so the frame still reads; pastels become deep fills with light inks. */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0E0E10;
+  --panel: #18181B;
+  --ink: #F4F4F5;
+  --muted: #A1A1AA;
+  --line: #2C2C31;
+  --primary: #F4F4F5;
+  --primary-ink: #18181B;
+  --accent: #818CF8;
+  --accent-ink: #18181B;
+  --danger: #F87171;
+  --warn: #FBBF24;
+
+  --tint-new: #0C2A3D;
+  --tint-new-ink: #7DD3FC;
+  --tint-progress: #33250D;
+  --tint-progress-ink: #FCD34D;
+  --tint-booked: #2B1A45;
+  --tint-booked-ink: #D8B4FE;
+  --tint-won: #0F2E1D;
+  --tint-won-ink: #86EFAC;
+  --tint-closed: #26262B;
+  --tint-closed-ink: #B4B4BD;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.5), 0 1px 1px rgb(0 0 0 / 0.3);
+  --shadow-float: 0 12px 32px rgb(0 0 0 / 0.55), 0 2px 6px rgb(0 0 0 / 0.35);
+  --wash: linear-gradient(160deg, rgb(129 140 248 / 0.09), rgb(244 114 182 / 0.05) 55%, rgb(14 14 16 / 0) 85%);
+  --scrim: rgb(0 0 0 / 0.6);
+
+  --av-1: #4A1D2A;
+  --av-1-ink: #FDA4AF;
+  --av-2: #3D2A0A;
+  --av-2-ink: #FCD34D;
+  --av-3: #113320;
+  --av-3-ink: #86EFAC;
+  --av-4: #0C2A3D;
+  --av-4-ink: #7DD3FC;
+  --av-5: #2A2050;
+  --av-5-ink: #C4B5FD;
+  --av-6: #0B3331;
+  --av-6-ink: #5EEAD4;
+
+  --viz-1: #38BDF8;
+  --viz-2: #F472B6;
+  --viz-3: #4ADE80;
+  --viz-4: #FBBF24;
+  --viz-5: #C084FC;
+  --viz-6: #8B8B94;
+}
+
+/* Dark accents: lighter, so they read as text and rings on dark panels; dark ink on them. */
+[data-theme="dark"][data-accent="a"] {
+  --accent: #FB923C;
+  --accent-ink: #18181B;
+}
+
+[data-theme="dark"][data-accent="b"] {
+  --accent: #818CF8;
+  --accent-ink: #18181B;
+}
+
+[data-theme="dark"][data-accent="c"] {
+  --accent: #2DD4BF;
+  --accent-ink: #18181B;
+}
