@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { Plus, Search } from '@lucide/vue'
 import AppSidebar from './components/AppSidebar.vue'
 import AppButton from './components/AppButton.vue'
@@ -42,6 +42,7 @@ async function saveNote(draft) {
     if (error.status !== 404) throw error // the editor shows it and keeps the text
     editing.value = null
     toast(error.message, 'info')
+    await focusList() // the card whose Edit button opened the editor is gone
   }
 }
 
@@ -54,7 +55,14 @@ async function deleteNote(note) {
     toast(error.message, 'info')
   }
   deleting.value = null
-  // The card's Delete button is gone, so keyboard focus would fall back to the top of the page.
+  await focusList() // the card whose Delete button opened the dialog is gone
+}
+
+// When a dialog closes, the browser returns focus to the button that opened it. If that button's card
+// was just removed, focus would fall to the top of the page; put it on the notes list instead.
+// Wait for Vue to close the dialog first: while a modal is open, the rest of the page can't take focus.
+async function focusList() {
+  await nextTick()
   document.getElementById('main').focus()
 }
 </script>
