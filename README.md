@@ -147,6 +147,11 @@ checks its own work in a real browser.** Three examples (my prompts lightly edit
   message when the API was down (now "Can't reach the server", and the typed text stays); and keyboard
   focus jumping to the top of the page after a delete. It also proved an nginx setting by forcing the
   backend container onto a new IP, after noticing its first test hadn't actually changed the IP.
+- **After deploying:** the HTTPS certificate was issued on the first try, but a real request still
+  failed. Browsers send no server name (SNI) when the address is an IP, and inside Docker the proxy only
+  sees its private IP, so it couldn't tell which certificate to use. A check that forced a server name
+  had hidden the problem. We reproduced it locally, fixed it with one Caddy setting (`default_sni`), and
+  verified it in a real browser.
 - **Why:** "it compiles" and "the test is green" aren't the same as "it works". I reviewed the back end
   and the front end at two checkpoints before deploying.
 
