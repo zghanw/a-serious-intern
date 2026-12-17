@@ -1,10 +1,31 @@
-# Folio
-
-A small file management system for text notes: create, view, edit, search and delete notes, with a
-confirmation before anything is deleted. Built with **Vue 3**, **Spring Boot 4** and **PostgreSQL**,
-packaged with **Docker Compose** and deployed on **AWS EC2**.
-
-**Live demo:** <https://13.210.172.82> (AWS EC2, Sydney)
+<div align="center">
+  <img width="120" src="frontend/public/favicon.svg" alt="Folio logo">
+  <br><br>
+  <h1>Folio</h1>
+  <p><strong>A simple file management system for text notes: create, search, edit and delete, from a Vue front end down to PostgreSQL.</strong></p>
+  <p>
+    <a href="https://13.210.172.82"><strong>Live App</strong></a>
+    &nbsp;|&nbsp;
+    <a href="#run-it-docker"><strong>Run Locally</strong></a>
+    &nbsp;|&nbsp;
+    <a href="#how-its-built"><strong>Architecture</strong></a>
+    &nbsp;|&nbsp;
+    <a href="deploy/README.md"><strong>Deploy Guide</strong></a>
+    &nbsp;|&nbsp;
+    <a href="#development-process"><strong>Development Process</strong></a>
+  </p>
+  <p>
+    <a href="https://vuejs.org/"><img alt="Vue 3.5" src="https://img.shields.io/badge/Vue_3.5-35495E?style=for-the-badge&logo=vuedotjs&logoColor=4FC08D"></a>
+    <a href="https://vite.dev/"><img alt="Vite 8" src="https://img.shields.io/badge/Vite_8-646CFF?style=for-the-badge&logo=vite&logoColor=white"></a>
+    <a href="https://tailwindcss.com/"><img alt="Tailwind CSS 4" src="https://img.shields.io/badge/Tailwind_CSS_4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white"></a>
+    <a href="https://spring.io/projects/spring-boot"><img alt="Spring Boot 4.2" src="https://img.shields.io/badge/Spring_Boot_4.2-6DB33F?style=for-the-badge&logo=springboot&logoColor=white"></a>
+    <a href="https://openjdk.org/"><img alt="Java 25" src="https://img.shields.io/badge/Java_25-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white"></a>
+    <a href="https://www.postgresql.org/"><img alt="PostgreSQL 18" src="https://img.shields.io/badge/PostgreSQL_18-4169E1?style=for-the-badge&logo=postgresql&logoColor=white"></a>
+    <a href="https://docs.docker.com/compose/"><img alt="Docker Compose" src="https://img.shields.io/badge/Docker_Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white"></a>
+    <a href="https://caddyserver.com/"><img alt="Caddy HTTPS" src="https://img.shields.io/badge/Caddy_HTTPS-1F88C0?style=for-the-badge&logo=caddy&logoColor=white"></a>
+    <a href="https://aws.amazon.com/ec2/"><img alt="AWS EC2" src="https://img.shields.io/badge/AWS_EC2_Sydney-232F3E?style=for-the-badge"></a>
+  </p>
+</div>
 
 ![Folio: the notes grid, with the sidebar on the left](.github/screenshot.png)
 
@@ -129,8 +150,15 @@ checks its own work in a real browser.** Three examples (my prompts lightly edit
 - **Why:** "it compiles" and "the test is green" aren't the same as "it works". I reviewed the back end
   and the front end at two checkpoints before deploying.
 
-## What I'd add next
+## Roadmap
 
+- **Note groups:** sort notes into groups you create, rename and delete.
+  - *On PC* the sidebar's Library becomes the list of groups, each with its own count, with "All notes"
+    kept on top.
+  - *On phones*, where there's no sidebar, a drop-down above the list switches groups.
+  - *Behind it:* a `note_groups` table and a `group_id` column on `notes` (a new Flyway migration),
+    `/api/groups` endpoints, and `GET /api/notes?group=<id>`. Deleting a group keeps its notes; they move
+    back to "All notes" (`ON DELETE SET NULL`).
 - **Accounts:** sign-in and per-user notes (Spring Security). Every query would filter by the owner.
 - **Concurrent edits:** a `@Version` column, so a second save of a stale note fails instead of
   overwriting (today the last save wins).
